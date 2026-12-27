@@ -1,24 +1,256 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Supplier reliability scorecard: late cancels, no-shows and invalid tickets by city × supplier</title>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <style>
-    :root { --page: #f0f2f5; --panel: #fff; --text: #1c1e21; --text-2: #65676b; --line: #e4e6eb; --blue: #0866ff; }
+    /* Hub design master (templates/design/tokens.css). Accent: Headout purple, white text on it. */
+    :root {
+      --font: "Figtree", -apple-system, "Segoe UI", Arial, sans-serif;
+      --bg: #f1f4f7; --surface: #fff; --surface-2: #e9eef2; --line: rgba(5, 54, 89, .1); --line-strong: #ccd3db;
+      --text: #0a1317; --text-2: #445564; --text-3: #5f6f7d;
+      --accent: #8000ff; --accent-ink: #fff; --accent-soft: #f1e6ff; --accent-text: #6a00d4;
+      --pos: #0d7a24; --pos-soft: #dff2e3; --warn: #753f07; --warn-soft: #fbf0d0; --neg: #b3112e; --neg-soft: #fbe3e6;
+      --info: #1456b8; --info-soft: #e3edfb;
+      --stage: #0a1317; --on-stage: #fff; --on-stage-2: rgba(255, 255, 255, .64); --stage-line: rgba(255, 255, 255, .14); --stage-accent: #c59bff;
+      --slate: #26303d; --focus: #0064e0;
+      --shadow-low: 0 1px 1px rgba(0, 0, 0, .1), 0 2px 8px rgba(0, 0, 0, .1);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .1), 0 2px 12px rgba(0, 0, 0, .1);
+      --shadow-high: 0 2px 2px rgba(0, 0, 0, .1), 0 8px 24px rgba(0, 0, 0, .1);
+      --panel: var(--surface);
+      /* the booking page mock keeps a light Headout look in both themes */
+      --ho-purple: #8000ff; --ho-purple-soft: #f3ebff; --ho-text: #161616; --ho-text-2: #595959; --ho-line: #e8e8e8; --ho-bg: #fafafa;
+      --ho-red: #b3112e; --ho-red-soft: #fdecee; --ho-green: #11703a; --ho-green-soft: #e6f5ec;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #111112; --surface: #1f1f22; --surface-2: #28292c; --line: rgba(242, 244, 246, .1); --line-strong: #494d53;
+      --text: #dfe2e5; --text-2: #b0b5bb; --text-3: #8f959d;
+      --accent: #9d4dff; --accent-ink: #fff; --accent-soft: #2a1a40; --accent-text: #c59bff;
+      --pos: #5cc08f; --pos-soft: #16291e; --warn: #f2c00b; --warn-soft: #2e2711; --neg: #ff8a93; --neg-soft: #3a1d20;
+      --info: #8fb8ff; --info-soft: #18243a; --focus: #3e9efb; --stage: #000; --slate: #090b10;
+      --shadow-low: 0 1px 1px rgba(0, 0, 0, .2), 0 2px 8px rgba(0, 0, 0, .2);
+      --shadow-med: 0 1px 2px rgba(0, 0, 0, .2), 0 2px 12px rgba(0, 0, 0, .2);
+    }
     * { box-sizing: border-box; }
-    body { font: 15px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; color: var(--text); background: var(--page); }
-    header, main, footer { max-width: 960px; margin: 0 auto; padding: 0 20px; }
-    header { display: flex; align-items: center; gap: 12px; padding-top: 24px; }
-    h1 { font-size: 22px; margin: 0; flex: 1; }
-    .panel { background: var(--panel); border-radius: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.12); padding: 20px; margin: 16px 0; }
-    .btn { border: 0; border-radius: 6px; padding: 8px 12px; font: 600 14px system-ui, sans-serif; background: var(--line); cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; }
-    footer { color: var(--text-2); font-size: 13px; padding-bottom: 32px; }
-    dialog { border: 0; border-radius: 10px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-sizing: border-box; box-shadow: 0 8px 30px rgba(0,0,0,.2); }
-    dialog dt { font-weight: 600; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
-    :focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 14px/20px var(--font); }
+    button, select, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .wrap { max-width: 1240px; margin: 0 auto; padding: 0 32px; }
+    h2 { font-size: 17px; line-height: 24px; font-weight: 700; margin: 0 0 12px; }
+
+    .topbar { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .topbar .wrap { display: flex; align-items: center; gap: 12px; min-height: 60px; flex-wrap: wrap; padding-top: 8px; padding-bottom: 8px; }
+    .mark { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+    .topbar h1 { font-size: 17px; line-height: 24px; font-weight: 700; margin: 0; }
+    .topbar .sub { color: var(--text-2); font-size: 12px; padding-left: 12px; border-left: 1px solid var(--line-strong); }
+    .topbar .actions { margin-left: auto; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .btn { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 8px; height: 36px; padding: 0 16px; cursor: pointer; font-size: 14px; font-weight: 600; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+    .btn:hover { background: var(--surface-2); }
+    .btn-accent { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+    .btn-accent:hover { background: var(--accent); filter: brightness(1.08); }
+
+    .switch { position: relative; width: 32px; height: 18px; border-radius: 9px; border: 0; padding: 0; background: var(--line-strong); cursor: pointer; flex: none; }
+    .switch .knob { position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .2); }
+    .switch[aria-checked="true"] { background: var(--accent); }
+    .switch[aria-checked="true"] .knob { transform: translateX(14px); }
+    @media (prefers-reduced-motion: no-preference) { .switch .knob { transition: transform .175s cubic-bezier(.24, 1, .4, 1); } }
+    .theme { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; color: var(--text-2); }
+
+    /* the stage: the one dark band */
+    .stage { background: var(--stage); color: var(--on-stage); }
+    .stage .wrap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 640px); gap: 48px; align-items: center; padding-top: 56px; padding-bottom: 56px; }
+    .kicker { display: inline-flex; align-items: center; gap: 8px; margin: 0 0 20px; padding: 4px 12px; border: 1px solid var(--stage-line); border-radius: 99px; font-size: 12px; color: var(--on-stage-2); }
+    .kicker::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--stage-accent); flex: none; }
+    .headline { font-size: 38px; line-height: 46px; font-weight: 400; letter-spacing: -.02em; margin: 0 0 24px; max-width: 560px; }
+    .stat { display: flex; align-items: center; gap: 14px; margin: 0; }
+    .stat > span { flex: 1; min-width: 0; }
+    .stat b { font-size: 42px; line-height: 52px; font-weight: 400; letter-spacing: -.02em; color: var(--stage-accent); font-variant-numeric: tabular-nums; flex: none; }
+    .stat span { font-size: 14px; font-weight: 500; }
+    .stat small { display: block; font-size: 12px; color: var(--on-stage-2); font-weight: 400; }
+    .story { background: var(--surface); color: var(--text); border-radius: 16px; box-shadow: var(--shadow-med); padding: 20px 24px; display: grid; gap: 16px; }
+    .flow-row { display: grid; grid-template-columns: 48px 1fr; gap: 8px; align-items: start; }
+    .flow-row + .flow-row { border-top: 1px solid var(--line); padding-top: 16px; }
+    .flow-label { font-size: 12px; font-weight: 700; color: var(--text-2); padding-top: 4px; }
+    .flow-label.fix { color: var(--pos); }
+    .flow { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; row-gap: 12px; }
+    .flow li { position: relative; padding: 30px 12px 0 0; font-size: 12px; line-height: 16px; font-weight: 500; flex: 1 1 0; min-width: 84px; max-width: 150px; }
+    .flow li::before { content: ""; position: absolute; top: 0; left: 0; width: 24px; height: 24px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: var(--surface); }
+    .flow li::after { content: ""; position: absolute; top: 11px; left: 30px; right: 6px; height: 2px; border-radius: 1px; background: var(--line-strong); }
+    .flow li:last-child::after { display: none; }
+    .flow li.bad { color: var(--neg); } .flow li.bad::before { border-color: var(--neg); background: var(--neg-soft); }
+    .flow li.bad::after { background: var(--neg); opacity: .5; }
+    .flow li.new { font-weight: 700; } .flow li.new::before { background: var(--text); border-color: var(--text); }
+    .flow li.good { color: var(--pos); font-weight: 700; } .flow li.good::before { background: var(--pos); border-color: var(--pos); }
+    .flow-note { margin: 0 0 0 56px; font-size: 12px; color: var(--text-2); }
+
+    .switchbar { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; padding-top: 32px; padding-bottom: 24px; }
+    .viewswitch { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 99px; padding: 8px 16px; box-shadow: var(--shadow-low); }
+    .viewswitch .side { color: var(--text-2); cursor: pointer; font-weight: 500; }
+    .viewswitch .side.on { color: var(--text); font-weight: 700; }
+    .live { margin: 0; font-size: 13px; color: var(--text-2); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .live b { color: var(--text); font-weight: 600; white-space: nowrap; }
+    .live-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #0d8626; box-shadow: 0 0 0 4px var(--pos-soft); }
+    main.wrap { padding-bottom: 64px; }
+    .side-tag { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 10px; margin-bottom: 8px; background: var(--accent-soft); color: var(--accent-text); }
+    .team .side-tag { background: var(--surface-2); color: var(--text); }
+
+    /* customer view: the booking page first, the controls beside it */
+    .cust:not([hidden]) { display: grid; grid-template-columns: minmax(0, 620px) minmax(0, 1fr); gap: 48px; align-items: start; }
+    .lbl { font-weight: 600; font-size: 13px; margin: 0 0 6px; display: block; color: var(--text-2); }
+    .seg { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; background: var(--surface); margin-bottom: 14px; }
+    .seg input { position: absolute; opacity: 0; pointer-events: none; }
+    .seg label { padding: 7px 14px; cursor: pointer; font-size: 14px; font-weight: 500; border-left: 1px solid var(--line-strong); }
+    .seg label:first-of-type { border-left: 0; }
+    .seg input:checked + label { background: var(--accent); color: var(--accent-ink); }
+    .seg input:focus-visible + label { outline: 2px solid var(--focus); outline-offset: -2px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 16px 20px; align-items: flex-end; margin-bottom: 16px; }
+    select { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); color: var(--text); max-width: 100%; }
+    input[type=range] { width: 220px; accent-color: var(--accent); height: 36px; margin: 0; }
+    .howto { position: relative; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow-low); padding: 14px 16px 14px 64px; min-height: 84px; font-size: 15px; font-weight: 500; margin: 2px 0 16px; }
+    .howto::before { content: ""; position: absolute; left: 16px; top: 14px; width: 36px; height: 36px; border-radius: 9px; background: var(--accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z'/%3E%3Cpath d='M13 5v2'/%3E%3Cpath d='M13 17v2'/%3E%3Cpath d='M13 11v2'/%3E%3C/svg%3E") center / 18px no-repeat; }
+    .howto b { display: block; font-size: 12px; color: var(--accent-text); font-weight: 700; margin-bottom: 2px; }
+    .record { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; min-height: 230px; }
+    .record li { display: grid; grid-template-columns: 170px 1fr; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--line); font-size: 14px; min-height: 44px; }
+    .record li:first-child { border-top: 0; }
+    .record li > b { font-weight: 500; color: var(--text-2); }
+    .record li span small { display: block; color: var(--text-2); font-size: 12px; }
+    .record li.now { background: var(--accent-soft); }
+    .record-head { font-size: 12px; font-weight: 700; color: var(--text-2); margin: 0 0 6px; }
+    @media (prefers-reduced-motion: no-preference) { .pulse { animation: nudge 1.6s ease-in-out infinite; } }
+    @keyframes nudge { 0%, 100% { box-shadow: 0 0 0 0 rgba(128, 0, 255, .45); } 50% { box-shadow: 0 0 0 6px rgba(128, 0, 255, 0); } }
+
+    /* the booking page: a Headout-style "My bookings" page in a browser window, always light */
+    .browser { border-radius: 12px; overflow: hidden; background: var(--ho-bg); color: var(--ho-text); box-shadow: var(--shadow-high); border: 1px solid var(--line-strong); order: -1; display: flex; flex-direction: column; min-height: 540px; }
+    .chrome { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #eceef1; border-bottom: 1px solid #d9dce1; }
+    .chrome i { width: 10px; height: 10px; border-radius: 50%; background: #c8ccd2; flex: none; }
+    .chrome .url { flex: 1; min-width: 0; background: #fff; border-radius: 6px; padding: 3px 10px; font-size: 12px; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ho-bar { display: flex; align-items: center; gap: 16px; padding: 12px 20px; background: #fff; border-bottom: 1px solid var(--ho-line); }
+    .ho-logo { font-weight: 800; font-size: 22px; letter-spacing: -.03em; color: var(--ho-purple); }
+    .ho-bar nav { margin-left: auto; display: flex; gap: 16px; font-size: 13px; font-weight: 600; color: var(--ho-text-2); }
+    .ho-bar nav .on { color: var(--ho-text); border-bottom: 2px solid var(--ho-purple); padding-bottom: 2px; }
+    .ho-main { padding: 18px 20px; display: grid; gap: 12px; flex: 1; align-content: start; }
+    .ho-card { background: #fff; border: 1px solid var(--ho-line); border-radius: 12px; padding: 14px 16px; display: grid; gap: 8px; font-size: 13px; line-height: 18px; }
+    .ho-card h3 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 700; }
+    .ho-sub { color: var(--ho-text-2); font-size: 12px; }
+    .ho-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
+    .ho-meta b { font-weight: 700; }
+    .pill { display: inline-block; font-size: 12px; font-weight: 700; border-radius: 99px; padding: 2px 10px; background: var(--ho-purple-soft); color: #5b00b8; justify-self: start; }
+    .pill.bad { background: var(--ho-red-soft); color: var(--ho-red); } .pill.good { background: var(--ho-green-soft); color: var(--ho-green); }
+    .events { list-style: none; margin: 0; padding: 0; }
+    .events li { position: relative; padding: 0 0 12px 24px; font-size: 13px; line-height: 18px; }
+    .events li::before { content: ""; position: absolute; left: 3px; top: 4px; width: 10px; height: 10px; border-radius: 50%; background: #c9c9c9; }
+    .events li::after { content: ""; position: absolute; left: 7px; top: 16px; bottom: 0; width: 2px; background: var(--ho-line); }
+    .events li:last-child::after { display: none; }
+    .events li.bad::before { background: var(--ho-red); } .events li.good::before { background: var(--ho-green); } .events li.new::before { background: var(--ho-purple); }
+    .events li b { display: block; font-weight: 700; }
+    .events li.bad b { color: var(--ho-red); } .events li.good b { color: var(--ho-green); } .events li.new b { color: #5b00b8; }
+    .events li small { color: var(--ho-text-2); font-size: 12px; }
+    .events .t { float: right; color: var(--ho-text-2); font-size: 12px; font-variant-numeric: tabular-nums; }
+    .ho-foot { background: #fff; border-top: 1px solid var(--ho-line); padding: 12px 20px; display: flex; justify-content: flex-end; }
+    .ho-btn { border: 0; border-radius: 8px; padding: 11px 22px; font: 700 15px var(--font); background: var(--ho-purple); color: #fff; cursor: pointer; min-width: 200px; }
+    .browser :focus-visible { outline: 2px solid #161616; outline-offset: 2px; }
+    .ho-help { display: flex; flex-wrap: wrap; gap: 8px; }
+    .ho-help span { border: 1px solid var(--ho-line); border-radius: 99px; padding: 4px 12px; font-size: 12px; color: var(--ho-text-2); background: #fff; }
+
+    /* team view: flat cards, dark "internal" title bars */
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
+    .panel + .panel, .grid2 + .panel, .panel + .grid2, .grid2 + .grid2 { margin-top: 16px; }
+    .panel-bar { background: var(--slate); color: #fff; padding: 10px 18px; font-weight: 600; font-size: 14px; display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .panel-bar span { font-weight: 400; opacity: .8; }
+    .panel-body { padding: 18px; }
+    .src-note { margin: 0 0 16px; padding: 8px 12px; background: var(--warn-soft); color: var(--warn); border-radius: 8px; font-size: 13px; min-height: 36px; }
+    .kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border-top: 1px solid var(--line); margin-bottom: 16px; }
+    .kpis.k3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi { padding: 12px 12px 8px 0; min-width: 0; }
+    .kpi + .kpi { padding-left: 16px; border-left: 1px solid var(--line); }
+    .kpi .label { font-size: 13px; color: var(--text-2); min-height: 40px; }
+    .kpi b { display: block; font-size: 29px; line-height: 36px; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .kpi .note { font-size: 12px; color: var(--text-2); min-height: 16px; }
+    .kpi.hl b { color: var(--accent-text); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th { text-align: left; font-size: 12px; font-weight: 600; color: var(--text-2); padding: 6px 8px; border-bottom: 1px solid var(--line-strong); }
+    td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    td.n, th.n { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .sub { color: var(--text-2); font-size: 12px; }
+    .heat { table-layout: fixed; }
+    .heat th:first-child { width: 110px; }
+    .heat th { text-align: center; } .heat th:first-child, .heat tbody th { text-align: left; }
+    .heat tbody th { font-size: 12px; font-weight: 600; color: var(--text-2); padding: 4px 8px; }
+    .heat td { padding: 2px; border: 0; }
+    .heat button { width: 100%; min-height: 36px; border: 2px solid transparent; border-radius: 6px; cursor: pointer; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--text); }
+    .heat button.sel { border-color: var(--text); }
+    .heat .few { display: grid; place-items: center; min-height: 36px; font-size: 12px; color: var(--text-3); background: var(--surface-2); border-radius: 6px; }
+    td.tint { font-variant-numeric: tabular-nums; text-align: right; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 99px; padding: 1px 8px; white-space: nowrap; }
+    .badge.keep { background: var(--pos-soft); color: var(--pos); }
+    .badge.warn { background: var(--info-soft); color: var(--info); }
+    .badge.cap { background: var(--warn-soft); color: var(--warn); }
+    .badge.delist { background: var(--neg-soft); color: var(--neg); }
+    .badge.few { background: var(--surface-2); color: var(--text-2); }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 12px; font-size: 12px; color: var(--text-2); }
+    .grid2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    .grid2 .panel + .panel { margin-top: 0; }
+    .scroll-x { overflow-x: auto; }
+    .bars { display: grid; gap: 8px; margin: 4px 0 12px; }
+    .bars div { display: grid; grid-template-columns: 150px 1fr 56px; gap: 8px; align-items: center; font-size: 13px; color: var(--text-2); }
+    .bars i { display: block; height: 12px; border-radius: 6px; background: var(--text-3); }
+    .bars i.late { background: var(--neg); }
+    .bars span:last-child { text-align: right; color: var(--text); font-variant-numeric: tabular-nums; }
+    .verify p { margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+    .verify ul { margin: 0; padding-left: 18px; font-size: 14px; }
+    .verify li { margin-bottom: 4px; }
+    .verify a { color: var(--info); font-weight: 600; }
+    dialog { background: var(--surface); color: var(--text); border: 0; border-radius: 16px; padding: 24px; width: min(440px, calc(100vw - 32px)); max-width: none; box-shadow: var(--shadow-high); }
+    dialog dt { font-weight: 700; margin-top: 10px; } dialog dd { margin: 2px 0 0; color: var(--text-2); }
+
+    @media (max-width: 1000px) {
+      .stage .wrap { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-top: 40px; padding-bottom: 40px; }
+      .headline { font-size: 30px; line-height: 38px; }
+      .cust:not([hidden]) { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+      .grid2 { grid-template-columns: minmax(0, 1fr); }
+      .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .kpi:nth-child(4) { padding-left: 0; border-left: 0; }
+    }
+    @media (max-width: 700px) {
+      .wrap { padding: 0 12px; }
+      .topbar .sub { display: none; }
+      .flow-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+      .flow-note { margin-left: 0; }
+      .flow li { min-width: 72px; }
+      .story { padding: 16px; }
+      .stat { flex-direction: column; align-items: flex-start; gap: 4px; }
+      .stat b { font-size: 34px; line-height: 42px; }
+      .kpis, .kpis.k3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi, .kpi + .kpi { padding: 10px 8px 8px 0; border-left: 0; border-top: 1px solid var(--line); }
+      .kpi .label { min-height: 0; }
+      .kpi b { font-size: 24px; line-height: 30px; }
+      .hide-sm { display: none; }
+      td, th { padding: 7px 4px; }
+      .panel-body { padding: 12px; }
+      .browser { min-height: 500px; }
+      .ho-bar { padding: 10px 12px; } .ho-bar nav { gap: 10px; font-size: 12px; }
+      .ho-main { padding: 12px; } .ho-foot { padding: 10px 12px; } .ho-btn { width: 100%; min-width: 0; }
+      .record li { grid-template-columns: 110px 1fr; }
+      .viewswitch { gap: 8px; padding: 8px 12px; }
+      .viewswitch .side { font-size: 13px; white-space: nowrap; }
+      .seg label { padding: 7px 10px; font-size: 13px; }
+      .controls > div { flex: 1 1 140px; }
+      .controls select { width: 100%; }
+      input[type=range] { width: 100%; }
+      .heat th:first-child { width: 74px; }
+      .heat thead th { font-size: 11px; padding: 6px 1px; }
+      .heat tbody th { font-size: 11px; padding: 2px; }
+      .heat button { font-size: 12px; padding: 0; }
+      table { font-size: 12px; }
+      .bars div { grid-template-columns: 120px 1fr 48px; }
+    }
   </style>
   <script>
     // Live site only (*.vercel.app): the data comes from /api/data and usage goes to PostHog. Locally and in
@@ -40,44 +272,424 @@
       };
       document.head.append(s);
     }
+    // Light by default; dark only if the visitor chose it before.
+    document.documentElement.dataset.theme = localStorage.getItem("theme") === "dark" ? "dark" : "light";
   </script>
 </head>
 <body>
-  <header>
-    <h1>Supplier reliability scorecard: late cancels, no-shows and invalid tickets by city × supplier</h1>
-    <button class="btn" id="about">About</button>
-    <button class="btn btn-blue" id="g-start">Guide me</button>
+  <header class="topbar">
+    <div class="wrap">
+      <span class="mark" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
+      <h1>Supplier reliability scorecard</h1>
+      <span class="sub">Data prototype for Headout, synthetic bookings on real listings</span>
+      <div class="actions">
+        <span class="theme">Dark theme <button class="switch" id="themetoggle" role="switch" aria-checked="false" aria-label="Dark theme"><span class="knob"></span></button></span>
+        <button class="btn btn-accent" id="g-start">Guide me</button>
+        <button class="btn" id="about">About</button>
+      </div>
+    </div>
   </header>
-  <main>
-    <section class="panel" id="app">
-      <!-- The prototype: one screen, real inputs that recompute results from the data in this folder. -->
+
+  <section class="stage" aria-label="The finding">
+    <div class="wrap">
+      <div>
+        <p class="kicker" id="kicker">Synthetic bookings on real Headout listings, 29 Sep to 27 Dec 2026</p>
+        <h2 class="headline">A guest who did everything right can still lose the experience at the gate</h2>
+        <p class="stat"><b id="s-num">–</b><span id="s-text">failed experiences per 1,000 bookings<small id="s-small">synthetic data</small></span></p>
+      </div>
+      <div class="story" aria-label="The problem and the fix">
+        <div class="flow-row">
+          <span class="flow-label">Today</span>
+          <ol class="flow">
+            <li>Guest books and pays</li><li class="bad">Partner cancels hours before, no-shows, or the ticket fails at the gate</li><li class="bad">Refund only once the partner pays, or credits</li><li class="bad">Same partner keeps selling</li>
+          </ol>
+        </div>
+        <div class="flow-row">
+          <span class="flow-label fix">Fix</span>
+          <ol class="flow">
+            <li class="new">Weekly scorecard by city, category and partner</li><li class="new">Warn, cap or delist the worst partners</li><li class="new">At-risk bookings moved 48 h before</li><li class="good">Guest gets the experience</li>
+          </ol>
+        </div>
+        <p class="flow-note">The Today row is from Trustpilot and app reviews, Oct to Dec 2026. The bookings are synthetic.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap switchbar">
+    <div class="viewswitch">
+      <span class="side side-c on" data-view="cust">Customer view</span>
+      <button class="switch" id="viewtoggle" role="switch" aria-checked="false" aria-label="Show the Headout team view"><span class="knob"></span></button>
+      <span class="side side-t" data-view="team">Headout team view</span>
+    </div>
+    <p class="live"><span class="live-dot" aria-hidden="true"></span><b>Live prototype</b> <span id="live-hint">One guest's booking with a flagged partner, replayed from the sample.</span></p>
+  </div>
+
+  <main class="wrap">
+    <section class="cust" id="cust" aria-labelledby="cust-title">
+      <div>
+        <span class="side-tag">Customer view</span>
+        <h2 id="cust-title">A booking with a partner the scorecard flags</h2>
+        <span class="lbl" id="m-lbl">Which version</span>
+        <div class="seg" role="radiogroup" aria-labelledby="m-lbl">
+          <input type="radio" name="mode" id="m-today" value="today"><label for="m-today">Today</label>
+          <input type="radio" name="mode" id="m-fix" value="fix" checked><label for="m-fix">With the scorecard</label>
+        </div>
+        <div class="controls">
+          <div><label class="lbl" for="c-city">City</label><select id="c-city"></select></div>
+        </div>
+        <div class="howto" id="howto" aria-live="polite"><b>How to try it</b>Loading the sample bookings.</div>
+        <p class="record-head" id="rec-head">This booking in the sample</p>
+        <ol class="record" id="record"></ol>
+      </div>
+      <div class="browser">
+        <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span class="url">headout.com/account/bookings</span></div>
+        <div class="ho-bar"><span class="ho-logo">headout</span><nav aria-label="Account"><span class="on">My bookings</span><span>Help</span></nav></div>
+        <div class="ho-main">
+          <div id="screen" aria-live="polite"></div>
+          <div class="ho-help" aria-hidden="true"><span>Change date</span><span>Cancellation policy</span><span>Chat with us</span></div>
+        </div>
+        <div class="ho-foot"><button class="ho-btn pulse" id="go">Book</button></div>
+      </div>
+    </section>
+
+    <section class="team" id="team" aria-labelledby="sc-title" hidden>
+      <span class="side-tag">Headout team view</span>
+      <div class="panel">
+        <div class="panel-bar">Supplier reliability by city, category and partner <span id="updated">internal</span></div>
+        <div class="panel-body">
+          <h2 id="sc-title">Which partners turn paid bookings into failed experiences</h2>
+          <p class="src-note" id="src-note">Synthetic, not Headout data.</p>
+          <div class="controls">
+            <div><label class="lbl" for="t-metric">Show in each cell</label>
+              <select id="t-metric"><option value="failed">Failed per 1,000 bookings</option><option value="money">Refunds and credits per 1,000 bookings</option></select></div>
+            <div><label class="lbl" for="t-min">Judge a partner after <output id="o-min">150</output> bookings</label>
+              <input type="range" id="t-min" min="50" max="400" step="25" value="150"></div>
+            <div><button class="btn" id="t-clear" type="button">Show all cities</button></div>
+          </div>
+          <div class="kpis" id="kpis"></div>
+          <div class="scroll-x">
+            <table class="heat" aria-label="Failed experiences by city and category">
+              <thead><tr><th>City</th><th>Tickets</th><th>Tours</th><th>Specials</th><th>Entertainment</th><th>Other</th></tr></thead>
+              <tbody id="heat"></tbody>
+            </table>
+          </div>
+          <p class="sub" style="margin:8px 0 18px">Click a cell to list its partners. Grey cells have under 30 bookings.</p>
+          <h2 id="sup-title">Partners with the most failed experiences</h2>
+          <div class="scroll-x">
+            <table>
+              <thead><tr><th>Partner</th><th class="n">Bookings</th><th class="n">Late cancels</th><th class="n">No-shows</th><th class="n">Invalid tickets</th><th class="n hide-sm">Refunds and credits</th><th class="n hide-sm">Support contacts</th><th>Action</th></tr></thead>
+              <tbody id="sup-rows"></tbody>
+            </table>
+          </div>
+          <div class="legend"><span>Rates per 1,000 bookings, 13 weeks.</span><span><span class="badge delist">Delist</span> 40+ failed</span><span><span class="badge cap">Cap inventory</span> 20 to 40</span><span><span class="badge warn">Instant confirmation</span> 10 to 20, mostly late cancels</span><span><span class="badge warn">Warn</span> 10 to 20</span><span><span class="badge keep">Keep</span> under 10</span><span><span class="badge few">Too few</span> under the booking threshold</span></div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-bar">Acting on the flags <span>all cities, 13 weeks</span></div>
+        <div class="panel-body">
+          <div class="kpis k3" id="case-kpis"></div>
+          <p class="sub" style="margin:0" id="case-note"></p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-bar">When guests hear about a partner cancel <span>all supplier cancels</span></div>
+          <div class="panel-body">
+            <div class="bars" id="bands"></div>
+            <p class="sub" style="margin:0" id="bands-note"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-bar">How few partners cause most failures <span>ranked by failed experiences</span></div>
+          <div class="panel-body">
+            <div class="bars" id="conc"></div>
+            <p class="sub" style="margin:0" id="conc-note"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-bar">Failure-risk forecast for check-calls 48 h before <span>test month: December 2026</span></div>
+        <div class="panel-body">
+          <div class="controls">
+            <div><label class="lbl" for="f-share">Check-call the riskiest <output id="o-share">10%</output> of bookings</label>
+              <input type="range" id="f-share" min="1" max="50" step="1" value="10"></div>
+          </div>
+          <div class="kpis k3" id="f-kpis"></div>
+          <p class="sub" style="margin:0" id="f-note"></p>
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div class="panel">
+          <div class="panel-bar">Supplier-set terms on the top listings <span id="live-updated">live</span></div>
+          <div class="panel-body">
+            <div class="scroll-x">
+              <table>
+                <thead><tr><th>City</th><th class="n">Listings</th><th class="n">Non-cancellable</th><th class="n">Instant confirmation</th><th class="n">1 and 2 stars</th></tr></thead>
+                <tbody id="live-rows"></tbody>
+              </table>
+            </div>
+            <p class="sub" style="margin:10px 0 0" id="live-note"></p>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="panel-bar" id="verify-bar">Check the numbers <span>source</span></div>
+          <div class="panel-body verify">
+            <p>Every number on this page comes from these SQL queries over these CSV files.</p>
+            <ul>
+              <li><a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L5-L17" target="_blank" rel="noopener">KPI SQL</a> and <a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L19-L30" target="_blank" rel="noopener">city × category heat SQL</a></li>
+              <li><a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L32-L62" target="_blank" rel="noopener">Partner scorecard and flags SQL</a> and <a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L114-L147" target="_blank" rel="noopener">delist and cap business case SQL</a></li>
+              <li><a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L64-L78" target="_blank" rel="noopener">Cancel lead-time SQL</a>, <a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L80-L98" target="_blank" rel="noopener">concentration SQL</a> and <a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L149-L176" target="_blank" rel="noopener">guest journey SQL</a></li>
+              <li><a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L178-L188" target="_blank" rel="noopener">Listing terms SQL</a> and <a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/sql/queries.sql#L190-L191" target="_blank" rel="noopener">forecast SQL</a> (model in model/forecast.py)</li>
+              <li><a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/data/bookings.csv" target="_blank" rel="noopener">data/bookings.csv</a>, <a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/data/listing_suppliers.csv" target="_blank" rel="noopener">data/listing_suppliers.csv</a>, <a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/data/forecast_curve.csv" target="_blank" rel="noopener">data/forecast_curve.csv</a> and the scraped <a href="https://github.com/Aditya2705gupta/headout-supplier-reliability-scorecard-late-canc/blob/main/data/live/experiences.csv" target="_blank" rel="noopener">data/live/experiences.csv</a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
   <dialog id="intro" aria-labelledby="intro-title">
-    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Supplier reliability scorecard: late cancels, no-shows and invalid tickets by city × supplier</h2>
+    <h2 id="intro-title" style="margin:0 0 4px;font-size:18px">Supplier reliability scorecard</h2>
     <dl id="intro-body"></dl>
-    <form method="dialog" style="margin-top:16px"><button class="btn btn-blue">Try it</button></form>
+    <form method="dialog" style="margin-top:16px"><button class="btn btn-accent">Try it</button></form>
   </dialog>
   <script>
     // Intro dialog from project.json (copied next to this page by check.sh); shown once per browser.
     const intro = document.getElementById("intro");
     fetch("project.json").then((r) => r.json()).then(({ intro: i }) => {
       const rows = [["The problem", i.problem], ["Evidence", i.evidence], ["What this does", i.solution], ["Try first", i.tryFirst]];
-      document.getElementById("intro-body").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd></dd>`).join("");
+      document.getElementById("intro-body").innerHTML = rows.map(() => "<dt></dt><dd></dd>").join("");
+      document.querySelectorAll("#intro-body dt").forEach((dt, n) => (dt.textContent = rows[n][0]));
       document.querySelectorAll("#intro-body dd").forEach((dd, n) => (dd.textContent = rows[n][1]));
-      if (!localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
+      if (!navigator.webdriver && !localStorage.getItem("introSeen")) { intro.showModal(); localStorage.setItem("introSeen", "1"); }
     }).catch(() => {});
     document.getElementById("about").onclick = () => intro.showModal();
 
+    const $ = (id) => document.getElementById(id);
+    const num = (v) => Math.round(v).toLocaleString("en-IN");
+    const rate = (v) => (+v).toFixed(1);
+    const inr = (v) => v >= 1e7 ? `₹${(v / 1e7).toFixed(2)} cr` : v >= 1e5 ? `₹${(v / 1e5).toFixed(1)} lakh` : `₹${num(v)}`;
+    const day = (iso, plus = 0) => { const d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + plus);
+      return d.toLocaleDateString("en-GB", { day: "numeric", month: "short" }); };
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+    let V = null;
+
+    // ---- Flags: the same rule as supplier_scorecard in sql/queries.sql, with the threshold from the slider ----
+    const action = (r, min) => {
+      const f = r.failed_per_1000;
+      if (r.bookings < min) return "Too few";
+      if (f >= 40) return "Delist";
+      if (f >= 20) return "Cap inventory";
+      if (f >= 10 && 2 * r.late_cancels >= r.failed && !r.all_instant) return "Instant confirmation";
+      if (f >= 10) return "Warn";
+      return "Keep";
+    };
+    const BADGE = { Delist: "delist", "Cap inventory": "cap", "Instant confirmation": "warn", Warn: "warn", Keep: "keep", "Too few": "few" };
+    const badge = (a) => `<span class="badge ${BADGE[a]}">${a}</span>`;
+    const GROUPS = ["Tickets", "Tours", "Specials", "Entertainment", "Other"];
+    const group = (c) => (GROUPS.includes(c) ? c : "Other");
+
+    // ---- Customer view: one real failed booking, stepped through ----
+    let mode = "fix", shown = 0, events = [];
+    const journey = () => V.sample_journeys.find((r) => r.city === $("c-city").value);
+    function buildEvents(j) {
+      const money = j.refund_inr > 0 ? `${inr(j.refund_inr)} refund, paid once the partner pays Headout`
+        : j.credit_inr > 0 ? `${inr(j.credit_inr)} as Headout Credits, not cash` : "Refund declined";
+      const booked = { act: "Book", t: day(j.booked_on), text: "Booking confirmed", sub: `${j.guests} ${j.guests > 1 ? "guests" : "guest"}, ${inr(j.gmv_inr)}, run by partner ${j.supplier_id}` };
+      if (mode === "today") return [booked,
+        { act: "Wait for the day", t: day(j.experience_date, -1), text: "Reminder sent", sub: "Ticket and meeting point in the app" },
+        { act: "Open the booking", kind: "bad", t: day(j.experience_date), text: `Cancelled by the partner ${rate(j.cancel_lead_hours)} hours before the start`, sub: "No other partner or slot offered" },
+        { act: "Ask for the money", kind: "bad", t: "later", text: money, sub: `${j.support_contacts} contacts with support`, end: "bad" }];
+      return [booked,
+        { act: "Wait for the day", kind: "new", t: day(j.experience_date, -2), text: `Moved to partner ${j.alt_supplier_id}`, sub: `Same listing, slot and price. ${j.supplier_id} is flagged: ${rate(j.supplier_failed_per_1000)} failed per 1,000 bookings` },
+        { act: "Open the booking", t: day(j.experience_date, -1), text: "Reminder sent", sub: "Ticket and meeting point in the app" },
+        { act: "Go to the experience", kind: "good", t: day(j.experience_date), text: "Experience done", sub: `${j.alt_supplier_id} failed ${rate(j.alt_failed_per_1000)} in 1,000 bookings in the sample`, end: "good" }];
+    }
+    function render() {
+      if (!V) return;
+      const j = journey(); events = buildEvents(j);
+      const seen = events.slice(0, shown), finished = shown >= events.length, end = events[events.length - 1];
+      const status = !shown ? ["", "Not booked yet"] : finished ? (end.end === "bad" ? ["bad", "Cancelled"] : ["good", "Completed"]) : ["", "Confirmed"];
+      $("screen").innerHTML = `
+        <div class="ho-card">
+          <span class="pill ${status[0]}">${status[1]}</span>
+          <h3>${esc(j.experience_name)}</h3>
+          <div class="ho-meta"><span><b>${day(j.experience_date)}</b> 2026</span><span>${j.guests} ${j.guests > 1 ? "guests" : "guest"}</span><span><b>${inr(j.gmv_inr)}</b></span><span>${esc(j.city)}</span></div>
+          <ol class="events">${seen.length ? seen.map((e) => `<li class="${e.kind || ""}"><span class="t">${e.t}</span><b>${e.text}</b><small>${e.sub}</small></li>`).join("")
+            : `<li><b>Ready to book</b><small>Cancellation policy set by the partner, shown before you pay</small></li>`}</ol>
+        </div>`;
+      $("go").textContent = finished ? "Start again" : events[shown].act;
+      $("go").classList.toggle("pulse", !finished);
+
+      const city = V.kpi_summary.find((r) => r.city === j.city);
+      const row = (k, v, sub, cls = "") => `<li class="${cls}"><b>${k}</b><span>${v}${sub ? `<small>${sub}</small>` : ""}</span></li>`;
+      $("rec-head").textContent = `Booking ${j.booking_id} in ${j.city}, synthetic sample`;
+      $("record").innerHTML = [
+        row("Booked partner", `${j.supplier_id}: ${rate(j.supplier_failed_per_1000)} failed per 1,000`, `${num(j.supplier_bookings)} bookings in 13 weeks, flagged ${j.supplier_failed_per_1000 >= 40 ? "Delist" : "Cap inventory"}`, mode === "today" ? "now" : ""),
+        row("Other partner, same listing", `${j.alt_supplier_id}: ${rate(j.alt_failed_per_1000)} failed per 1,000`, `${num(j.alt_bookings)} bookings, flagged Keep`, mode === "fix" ? "now" : ""),
+        row(`All of ${j.city}`, `${rate(city.failed_per_1000)} failed per 1,000`, `${inr(city.refund_credit_per_1000 || 0)} in refunds and credits per 1,000 bookings`),
+        row("What the guest lost", mode === "today" ? `The ${day(j.experience_date)} slot` : "Nothing", mode === "today" ? "Told hours before the start, with no other slot" : "The move happened two days ahead"),
+      ].join("");
+      const tip = !shown ? `Tap "${events[0].act}" in the booking page. This is a real booking from the sample.`
+        : !finished ? `Tap "${events[shown].act}" to see what happened next.`
+        : mode === "fix" ? `Now tap "Today" above to see the same booking without the scorecard.`
+        : `Pick another city, or flip the switch to the Headout team view.`;
+      $("howto").innerHTML = "<b>How to try it</b>";
+      $("howto").append(tip);
+    }
+    $("go").onclick = () => {
+      if (shown >= events.length) shown = 0;
+      else { shown++; track("step_done", { step: `journey_${mode}_${shown}` }); }
+      render();
+    };
+    document.querySelectorAll("input[name=mode]").forEach((x) => (x.onchange = () => { mode = x.value; shown = 0; track("step_done", { step: `mode_${mode}` }); render(); }));
+    $("c-city").addEventListener("change", () => { shown = 0; render(); track("feature_used", { feature: "city" }); });
+
+    // ---- One switch between the customer view (default) and the Headout team view ----
+    function showView(which) {
+      const team = which === "team";
+      $("cust").hidden = team; $("team").hidden = !team;
+      $("viewtoggle").setAttribute("aria-checked", team);
+      document.querySelector(".side-c").classList.toggle("on", !team);
+      document.querySelector(".side-t").classList.toggle("on", team);
+      $("live-hint").textContent = team ? "Click a cell, move the booking threshold or the check-call share: every number recomputes." : "One guest's booking with a flagged partner, replayed from the sample.";
+      track("feature_used", { feature: "switch_view", view: which });
+    }
+    $("viewtoggle").onclick = () => showView($("team").hidden ? "team" : "cust");
+    document.querySelectorAll(".viewswitch .side").forEach((e) => (e.onclick = () => showView(e.dataset.view)));
+    if (location.hash === "#team") showView("team");
+
+    function setTheme(dark) {
+      document.documentElement.dataset.theme = dark ? "dark" : "light";
+      $("themetoggle").setAttribute("aria-checked", dark);
+      localStorage.setItem("theme", dark ? "dark" : "light");
+    }
+    $("themetoggle").onclick = () => setTheme(document.documentElement.dataset.theme !== "dark");
+    setTheme(document.documentElement.dataset.theme === "dark");
+
+    // ---- Team view ----
+    let sel = null; // {city, group} picked in the heat, or null for all
+    const tint = (share) => `background:color-mix(in srgb, var(--neg) ${Math.round(Math.min(1, Math.max(0, share)) * 45)}%, var(--surface))`;
+    const sum = (rows, k) => rows.reduce((s, r) => s + (+r[k] || 0), 0);
+    function scorecard() {
+      const min = +$("t-min").value, money = $("t-metric").value === "money";
+      $("o-min").textContent = min;
+      const all = V.supplier_scorecard.map((r) => ({ ...r, act: action(r, min), leak: (+r.refund_inr || 0) + (+r.credit_inr || 0) }));
+      const rows = sel ? all.filter((r) => r.city === sel.city && group(r.category) === sel.group) : all;
+      const per = (rs, k) => (sum(rs, "bookings") ? 1000 * sum(rs, k) / sum(rs, "bookings") : 0);
+      const bad = rows.filter((r) => r.act === "Delist" || r.act === "Cap inventory");
+      $("kpis").innerHTML = `
+        <div class="kpi"><div class="label">Bookings${sel ? ` in ${sel.city}, ${sel.group.toLowerCase()}` : ""}</div><b>${num(sum(rows, "bookings"))}</b><div class="note">${rows.length} partner rows</div></div>
+        <div class="kpi hl"><div class="label">Failed experiences per 1,000</div><b>${rate(per(rows, "failed"))}</b><div class="note">late cancels, no-shows, invalid tickets</div></div>
+        <div class="kpi"><div class="label">Refunds and credits per 1,000</div><b>${inr(per(rows, "leak"))}</b><div class="note">on failed experiences</div></div>
+        <div class="kpi"><div class="label">Partner rows to delist or cap</div><b>${bad.length}</b><div class="note">at ${min}+ bookings</div></div>
+        <div class="kpi"><div class="label">Failures from those rows</div><b>${sum(rows, "failed") ? Math.round(100 * sum(bad, "failed") / sum(rows, "failed")) : 0}%</b><div class="note">${sum(rows, "bookings") ? Math.round(100 * sum(bad, "bookings") / sum(rows, "bookings")) : 0}% of bookings</div></div>`;
+
+      const H = V.city_category_heat, cities = [...new Set(H.map((r) => r.city))];
+      $("heat").innerHTML = cities.map((c) => `<tr><th scope="row">${c}</th>${GROUPS.map((g) => {
+        const r = H.find((x) => x.city === c && x.category_group === g);
+        if (!r || r.bookings < 30) return `<td><span class="few" title="${r ? r.bookings : 0} bookings">–</span></td>`;
+        const v = money ? r.refund_credit_per_1000 : r.failed_per_1000, s = money ? v / 400000 : v / 50;
+        const on = sel && sel.city === c && sel.group === g;
+        return `<td><button type="button" class="${on ? "sel" : ""}" data-city="${c}" data-group="${g}" aria-pressed="${!!on}" style="${tint(s)}" aria-label="${c}, ${g}: ${money ? inr(v) : rate(v)}">${money ? inr(v).replace(" lakh", "L") : rate(v)}</button></td>`;
+      }).join("")}</tr>`).join("");
+      document.querySelectorAll("#heat button").forEach((b) => (b.onclick = () => {
+        sel = sel && sel.city === b.dataset.city && sel.group === b.dataset.group ? null : { city: b.dataset.city, group: b.dataset.group };
+        scorecard(); track("step_done", { step: "heat_cell" });
+      }));
+      $("t-clear").hidden = !sel;
+
+      $("sup-title").textContent = sel ? `Partners in ${sel.city}, ${sel.group.toLowerCase()}` : "Partners with the most failed experiences";
+      const p1 = (r, k) => 1000 * r[k] / r.bookings;
+      $("sup-rows").innerHTML = rows.slice().sort((a, b) => b.failed - a.failed || b.failed_per_1000 - a.failed_per_1000).slice(0, 10).map((r) => `<tr>
+        <td><b>${r.supplier_id}</b><div class="sub">${r.city}, ${r.category.toLowerCase()}</div></td><td class="n">${num(r.bookings)}</td>
+        ${["late_cancels", "no_shows", "invalid_tickets"].map((k) => `<td class="tint" style="${tint(p1(r, k) / 30)}">${rate(p1(r, k))}</td>`).join("")}
+        <td class="n hide-sm">${inr(1000 * r.leak / r.bookings)}</td><td class="n hide-sm">${num(p1(r, "support_contacts"))}</td><td>${badge(r.act)}</td></tr>`).join("")
+        || `<tr><td colspan="8">No partners here. Click another cell.</td></tr>`;
+
+      // The business case recomputes with the threshold: Delist moves all bookings, Cap half; 60% find another partner.
+      const keep = all.filter((r) => r.act === "Keep"), keepRate = sum(keep, "failed") / sum(keep, "bookings");
+      const m = (r) => (r.act === "Delist" ? 1 : r.act === "Cap inventory" ? .5 : 0);
+      const avoided = all.reduce((s, r) => s + m(r) * (r.failed - .6 * r.bookings * keepRate), 0);
+      const gmvLost = all.reduce((s, r) => s + m(r) * .4 * r.gmv_inr, 0), leak = all.reduce((s, r) => s + m(r) * r.leak, 0);
+      const allFailed = sum(all, "failed"), allGmv = sum(all, "gmv_inr");
+      $("case-kpis").innerHTML = `
+        <div class="kpi hl"><div class="label">Failed experiences avoided</div><b>${num(avoided)}</b><div class="note">${Math.round(100 * avoided / allFailed)}% of ${num(allFailed)}</div></div>
+        <div class="kpi"><div class="label">Refunds and credits no longer paid out</div><b>${inr(leak)}</b><div class="note">on those failures</div></div>
+        <div class="kpi"><div class="label">GMV given up</div><b>${inr(gmvLost)}</b><div class="note">${(100 * gmvLost / allGmv).toFixed(1)}% of ${inr(allGmv)}</div></div>`;
+      $("case-note").textContent = `Delist moves all of a partner's bookings, Cap moves half. I assume 60% of moved bookings go to another partner and fail at the Keep rate (${rate(1000 * keepRate)} per 1,000); the other 40% is lost GMV. That is ${inr(gmvLost / Math.max(1, avoided))} of GMV per failed experience avoided.`;
+    }
+    ["t-metric", "t-min"].forEach((id) => $(id).addEventListener("input", () => { scorecard(); track("feature_used", { feature: id }); }));
+    $("t-clear").onclick = () => { sel = null; scorecard(); };
+
+    function forecast() {
+      const pct = +$("f-share").value, r = V.forecast_curve.find((x) => x.pct === pct), ev = Object.fromEntries(V.forecast_eval.map((x) => [x.model, x]));
+      $("o-share").textContent = `${pct}%`;
+      $("f-kpis").innerHTML = `
+        <div class="kpi hl"><div class="label">Failures caught by the model</div><b>${rate(r.model_caught_pct)}%</b><div class="note">of ${num(ev.logistic.test_failures)} December failures</div></div>
+        <div class="kpi"><div class="label">Caught by the partner's last 30 days</div><b>${rate(r.baseline_caught_pct)}%</b><div class="note">the simple rule</div></div>
+        <div class="kpi"><div class="label">Bookings to check-call</div><b>${num(ev.logistic.test_bookings * pct / 100)}</b><div class="note">of ${num(ev.logistic.test_bookings)} in December</div></div>`;
+      $("f-note").textContent = `Logistic regression on the partner's last 30 days, lead time, weekend, the Christmas peak, instant confirmation, category and the listing's real 1 and 2 star share. Trained on ${num(ev.logistic.train_bookings)} bookings before 1 Dec. AUC ${ev.logistic.auc} against ${ev.baseline.auc} for the partner's own rate: the simple rule does almost all of the work, so start with it.`;
+    }
+    $("f-share").addEventListener("input", () => { forecast(); track("feature_used", { feature: "check_call_share" }); });
+
+    loadData().then((d) => {
+      V = d.views;
+      const k = V.kpi_summary.find((r) => r.city === "All"), A = Object.fromEntries(V.action_summary.map((r) => [r.action, r]));
+      const liveAll = V.live_listing_terms.find((r) => r.city === "All");
+      $("kicker").textContent = `${num(k.bookings)} synthetic bookings on ${liveAll.listings} real Headout listings, 29 Sep to 27 Dec 2026`;
+      $("s-num").textContent = `${rate(A.Delist.failed_per_1000)} vs ${rate(A.Keep.failed_per_1000)}`;
+      $("s-text").firstChild.textContent = "failed experiences per 1,000 bookings, partners flagged Delist against partners flagged Keep";
+      $("s-small").textContent = `${inr(A.Delist.refund_credit_per_1000)} against ${inr(A.Keep.refund_credit_per_1000)} in refunds and credits per 1,000 bookings. Delist and Cap rows are ${rate(A.Delist.share_of_bookings_pct + A["Cap inventory"].share_of_bookings_pct)}% of bookings and ${rate(A.Delist.share_of_failed_pct + A["Cap inventory"].share_of_failed_pct)}% of failures. Synthetic data.`;
+      $("src-note").textContent = `Synthetic, not Headout data: ${num(k.bookings)} bookings over 13 weeks on ${liveAll.listings} real listings scraped from headout.com. Partner codes, outcomes and rates are my assumptions, shaped to Oct to Dec 2026 reviews.`;
+      if (d.fetched_at) {
+        const up = `Data last updated ${new Date(d.fetched_at.slice(0, 10) + "T00:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
+        $("updated").textContent = up; $("live-updated").textContent = up;
+      }
+      $("c-city").innerHTML = V.sample_journeys.map((r) => `<option${r.city === "Rome" ? " selected" : ""}>${r.city}</option>`).join("");
+
+      const B = V.cancel_lead_bands, maxB = Math.max(...B.map((r) => r.share_pct));
+      $("bands").innerHTML = B.map((r, i) => `<div><span>${r.band}</span><i class="${i < 3 ? "late" : ""}" style="width:${100 * r.share_pct / maxB}%"></i><span>${rate(r.share_pct)}%</span></div>`).join("");
+      const late = B.slice(0, 3).reduce((s, r) => s + r.cancels, 0), allC = B.reduce((s, r) => s + r.cancels, 0);
+      $("bands-note").textContent = `${num(late)} of ${num(allC)} supplier cancels (${Math.round(100 * late / allC)}%) reached the guest under 24 hours before the start (red); ${num(B[0].cancels)} under 1 hour.`;
+      const C = V.failure_concentration, n = C.length, at = (p) => C[Math.max(0, Math.round(n * p) - 1)];
+      $("conc").innerHTML = [.05, .1, .2, .5].map((p) => { const r = at(p);
+        return `<div><span>Top ${Math.round(p * 100)}% of partners</span><i class="late" style="width:${r.failed_share_pct}%"></i><span>${rate(r.failed_share_pct)}%</span></div>`; }).join("");
+      $("conc-note").textContent = `Share of all ${num(sum(C, "failed"))} failed experiences. The top 10% of ${n} partners (${Math.round(n * .1)}) carry ${rate(at(.1).booking_share_pct)}% of bookings.`;
+
+      $("live-rows").innerHTML = V.live_listing_terms.map((r) => `<tr><td>${r.city === "All" ? "<b>All cities</b>" : r.city}</td><td class="n">${r.listings}</td>
+        <td class="n">${rate(r.non_cancellable_pct)}%</td><td class="n">${rate(r.instant_pct)}%</td><td class="n">${rate(r.low_star_pct)}%</td></tr>`).join("");
+      $("live-note").textContent = `Real data: the top listings on each city page of headout.com, with the cancellation terms and instant confirmation the partner sets, and the share of ${num(liveAll.ratings)} ratings that are 1 or 2 stars. Cities with 10+ listings.`;
+      render(); scorecard(); forecast();
+    }).catch((e) => {
+      console.warn(e);
+      $("screen").innerHTML = `<div class="ho-card">Could not load the booking data. Reload the page; if it keeps failing, run ./check.sh to rebuild data.json.</div>`;
+    });
   </script>
   <script src="guide.js"></script>
   <script>
-    // Step-by-step guide ("Prototype page layout" item 8 in build_project.md): one step per tap of the main
-    // journey, then the view switch and "Check the numbers". See the top of guide.js for the step format.
+    // Guide: one step at a time; it rings the next thing to tap and moves on when the visitor does it.
     Guide.init({
-      reset: () => {},
-      steps: [],
+      reset: () => { showView("cust"); $("m-fix").checked = true; mode = "fix"; shown = 0;
+        if (V) { $("c-city").value = "Rome"; render(); }
+        sel = null; $("t-metric").value = "failed"; $("t-min").value = 150; $("f-share").value = 10; if (V) { scorecard(); forecast(); } },
+      steps: [
+        { el: "#go", text: "Tap the purple button in the booking page until the experience happens", why: "A real booking from the sample with a flagged partner, moved two days ahead.",
+          done: () => mode === "fix" && events.length && shown >= events.length, count: () => `${shown} of ${events.length} taps` },
+        { el: "label[for=m-today]", text: "Now tap \"Today\"", why: "The same booking without the scorecard.", done: () => mode === "today" },
+        { el: "#go", text: "Tap through what happened to this guest", why: "The partner cancelled hours before the start.",
+          done: () => mode === "today" && events.length && shown >= events.length, count: () => `${shown} of ${events.length} taps` },
+        { el: "#c-city", text: "Pick another city", why: "Each city has its own failed booking from a flagged partner.", done: () => V && $("c-city").value !== "Rome" },
+        { el: "#viewtoggle", text: "Flip this switch to the Headout team view", why: "Every city, category and partner, with an action for each.", done: () => !$("team").hidden },
+        { el: '#heat button[data-city="Rome"][data-group="Tickets"]', text: "Click the Rome tickets cell in the heat map", why: "The partner list below narrows to that city and category.", done: () => !!sel },
+        { el: "#t-min", text: "Drag the booking threshold", why: "Lower it and small, noisy partners start getting flagged.", done: () => +$("t-min").value !== 150 },
+        { el: "#f-share", text: "Drag the check-call slider", why: "How many failures sit in the riskiest bookings 48 hours ahead.", done: () => +$("f-share").value !== 10 },
+        { el: "#verify-bar", text: "Every number links to its SQL and CSV here", why: "That's the whole prototype. Tap \"Guide me\" any time to go again.", finish: true },
+      ],
     });
   </script>
 </body>

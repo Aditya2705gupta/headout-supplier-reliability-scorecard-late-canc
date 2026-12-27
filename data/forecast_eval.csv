@@ -1,0 +1,3 @@
+model,auc,train_bookings,test_bookings,test_failures
+baseline,0.764,31905,16095,240
+logistic,0.772,31905,16095,240

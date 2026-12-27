@@ -1,0 +1,151 @@
+supplier_id,city,tier
+S-ABU-01,Abu Dhabi,shaky
+S-ABU-02,Abu Dhabi,reliable
+S-ABU-03,Abu Dhabi,bad
+S-ABU-04,Abu Dhabi,reliable
+S-ABU-05,Abu Dhabi,reliable
+S-ABU-06,Abu Dhabi,reliable
+S-ABU-07,Abu Dhabi,shaky
+S-ABU-08,Abu Dhabi,shaky
+S-ABU-09,Abu Dhabi,bad
+S-ABU-10,Abu Dhabi,reliable
+S-AMS-01,Amsterdam,shaky
+S-AMS-02,Amsterdam,bad
+S-AMS-03,Amsterdam,shaky
+S-AMS-04,Amsterdam,reliable
+S-AMS-05,Amsterdam,reliable
+S-AMS-06,Amsterdam,reliable
+S-AMS-07,Amsterdam,shaky
+S-AMS-08,Amsterdam,reliable
+S-AMS-09,Amsterdam,shaky
+S-AMS-10,Amsterdam,shaky
+S-BAR-01,Barcelona,bad
+S-BAR-02,Barcelona,shaky
+S-BAR-03,Barcelona,reliable
+S-BAR-04,Barcelona,reliable
+S-BAR-05,Barcelona,shaky
+S-BAR-06,Barcelona,reliable
+S-BAR-07,Barcelona,reliable
+S-BAR-08,Barcelona,reliable
+S-BAR-09,Barcelona,reliable
+S-BUD-01,Budapest,reliable
+S-BUD-02,Budapest,reliable
+S-BUD-03,Budapest,reliable
+S-BUD-04,Budapest,bad
+S-BUD-05,Budapest,shaky
+S-BUD-06,Budapest,shaky
+S-BUD-07,Budapest,shaky
+S-BUD-08,Budapest,reliable
+S-BUD-09,Budapest,reliable
+S-CAS-01,Caserta,bad
+S-DUB-01,Dubai,shaky
+S-DUB-02,Dubai,shaky
+S-DUB-03,Dubai,reliable
+S-DUB-04,Dubai,reliable
+S-DUB-05,Dubai,shaky
+S-DUB-06,Dubai,shaky
+S-DUB-07,Dubai,reliable
+S-DUB-08,Dubai,shaky
+S-DUB-09,Dubai,reliable
+S-JOH-01,Johor Bahru,reliable
+S-KUA-01,Kuala Lumpur,shaky
+S-KUA-02,Kuala Lumpur,bad
+S-KUA-03,Kuala Lumpur,reliable
+S-KUA-04,Kuala Lumpur,reliable
+S-KUA-05,Kuala Lumpur,reliable
+S-KUA-06,Kuala Lumpur,reliable
+S-KUA-07,Kuala Lumpur,reliable
+S-KUA-08,Kuala Lumpur,reliable
+S-LAN-01,Langkawi,reliable
+S-LAS-01,Las Vegas,shaky
+S-LAS-02,Las Vegas,reliable
+S-LAS-03,Las Vegas,shaky
+S-LAS-04,Las Vegas,reliable
+S-LAS-05,Las Vegas,shaky
+S-LAS-06,Las Vegas,reliable
+S-LAS-07,Las Vegas,reliable
+S-LAS-08,Las Vegas,shaky
+S-LAS-09,Las Vegas,bad
+S-LIV-01,Liverpool,bad
+S-LON-01,London,reliable
+S-LON-02,London,reliable
+S-LON-03,London,reliable
+S-LON-04,London,reliable
+S-LON-05,London,reliable
+S-LON-06,London,reliable
+S-LON-07,London,reliable
+S-LON-08,London,reliable
+S-LON-09,London,reliable
+S-MAD-01,Madrid,reliable
+S-MAD-02,Madrid,reliable
+S-MAD-03,Madrid,reliable
+S-MAD-04,Madrid,reliable
+S-MAD-05,Madrid,bad
+S-MAD-06,Madrid,reliable
+S-MAD-07,Madrid,reliable
+S-MAD-08,Madrid,reliable
+S-MAD-09,Madrid,bad
+S-MAD-10,Madrid,reliable
+S-NAP-01,Naples,shaky
+S-NAP-02,Naples,shaky
+S-NEW-01,New York,bad
+S-NEW-02,New York,shaky
+S-NEW-03,New York,bad
+S-NEW-04,New York,reliable
+S-NEW-05,New York,reliable
+S-NEW-06,New York,shaky
+S-NEW-07,New York,bad
+S-NEW-08,New York,reliable
+S-NEW-09,New York,shaky
+S-NEW-10,New York,shaky
+S-ORL-01,Orlando,reliable
+S-ORL-02,Orlando,bad
+S-ORL-03,Orlando,reliable
+S-ORL-04,Orlando,reliable
+S-ORL-05,Orlando,shaky
+S-ORL-06,Orlando,reliable
+S-ORL-07,Orlando,shaky
+S-ORL-08,Orlando,reliable
+S-ORL-09,Orlando,bad
+S-ORL-10,Orlando,reliable
+S-PAG-01,Page,bad
+S-PAG-02,Page,shaky
+S-PAR-01,Paris,reliable
+S-PAR-02,Paris,reliable
+S-PAR-03,Paris,reliable
+S-PAR-04,Paris,reliable
+S-PAR-05,Paris,shaky
+S-PAR-06,Paris,shaky
+S-PAR-07,Paris,reliable
+S-PAR-08,Paris,bad
+S-PAR-09,Paris,reliable
+S-PAR-10,Paris,shaky
+S-PAR-11,Paris,reliable
+S-PEN-01,Penang,reliable
+S-ROM-01,Rome,bad
+S-ROM-02,Rome,shaky
+S-ROM-03,Rome,reliable
+S-ROM-04,Rome,reliable
+S-ROM-05,Rome,reliable
+S-ROM-06,Rome,reliable
+S-ROM-07,Rome,reliable
+S-ROM-08,Rome,bad
+S-SIN-01,Singapore,reliable
+S-SIN-02,Singapore,reliable
+S-SIN-03,Singapore,reliable
+S-SIN-04,Singapore,reliable
+S-SIN-05,Singapore,reliable
+S-SIN-06,Singapore,shaky
+S-SIN-07,Singapore,shaky
+S-SIN-08,Singapore,reliable
+S-SIN-09,Singapore,reliable
+S-SIN-10,Singapore,reliable
+S-VIE-01,Vienna,shaky
+S-VIE-02,Vienna,shaky
+S-VIE-03,Vienna,shaky
+S-VIE-04,Vienna,reliable
+S-VIE-05,Vienna,reliable
+S-VIE-06,Vienna,reliable
+S-VIE-07,Vienna,bad
+S-VIE-08,Vienna,bad
+S-VIE-09,Vienna,reliable

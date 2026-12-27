@@ -1,23 +1,33 @@
 {
-  "track": "REPLACE: product or data",
+  "track": "data",
   "teardown": "phone",
   "dataSource": {
-    "kind": "REPLACE: live, api, kaggle or synthetic",
-    "urls": [],
-    "why": ""
+    "kind": "live",
+    "urls": [
+      "https://www.headout.com/cities/",
+      "https://www.headout.com/things-to-do-city-rome/",
+      "https://www.headout.com/colosseum-tickets/colosseum-roman-forum-and-palatine-hill-skip-the-line-guided-tour-e-3075/"
+    ],
+    "why": "Headout's public pages for the top 16 experiences in each of its 15 lead cities (234 unique listings): supplier-set cancellation and reschedule terms, instant confirmation, and the 1–5 star rating split. Bookings, no-shows and supplier names are not public, so the bookings on top of these listings are synthetic and labelled."
   },
-  "title": "REPLACE: the outcome, not the tool",
-  "summary": "REPLACE: 2–3 sentences: the problem, what was built, the headline result",
-  "pitch": "REPLACE: one or two lines for the LinkedIn message, 40 words max",
-  "headlineMetric": "REPLACE: the one number, e.g. median refund wait 3.1 → 1.4 days",
+  "title": "Find the Headout partners who turn paid bookings into failed experiences",
+  "summary": "Guests lose booked experiences to partner cancels hours before the start, partner no-shows and tickets that fail at the gate. I built a city × category × partner scorecard in SQL over 48,000 synthetic bookings on 234 real Headout listings, with keep, warn, cap and delist flags. Partners flagged Delist fail 72.4 bookings per 1,000 against 3.4 for Keep partners, and the Delist and Cap rows carry 52.1% of failures on 14.3% of bookings.",
+  "pitch": "I built a partner reliability scorecard for Headout: in a 48,000-booking synthetic sample, 22 partner rows carry half of all failed experiences on 14% of bookings.",
+  "headlineMetric": "Failed experiences per 1,000 bookings: 72.4 for Delist-flagged partners vs 3.4 for Keep (₹5.6 lakh vs ₹24,564 in refunds and credits per 1,000)",
   "skills": [
     "SQL",
-    "Python"
+    "Python",
+    "pandas",
+    "scikit-learn",
+    "Tableau",
+    "Web scraping",
+    "Business analysis",
+    "Product thinking"
   ],
   "intro": {
-    "problem": "REPLACE: what is broken today, one sentence",
-    "evidence": "REPLACE: the public evidence, one sentence",
-    "solution": "REPLACE: what this prototype does, one sentence",
-    "tryFirst": "REPLACE: the first thing to click or change"
+    "problem": "Guests who booked and paid still lose the experience when a partner cancels hours before the start, does not show up, or sells a ticket that fails at the gate.",
+    "evidence": "Trustpilot reviews from December 2026 describe a tour cancelled 14 hours ahead, a pickup cancelled 10 minutes before, partners who never appeared and Disney Hong Kong tickets that did not work.",
+    "solution": "A weekly scorecard by city, category and partner that counts failed experiences and refund rupees per 1,000 bookings and flags each partner to keep, warn, cap or delist.",
+    "tryFirst": "Tap the purple button in the booking page to replay one guest's booking, then switch to Today to compare."
   }
 }

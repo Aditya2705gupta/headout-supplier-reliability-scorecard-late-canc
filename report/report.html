@@ -2,28 +2,147 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <title>Supplier reliability scorecard: late cancels, no-shows and invalid tickets by city × supplier</title>
+  <title>Find the Headout partners who turn paid bookings into failed experiences</title>
   <style>
     @page { margin: 18mm; }
     body { font: 11pt/1.5 Georgia, serif; color: #222; max-width: 680px; margin: 0 auto; }
-    h1 { font-size: 22pt; margin: 0 0 4px; }
+    h1 { font-size: 22pt; line-height: 1.2; margin: 0 0 4px; }
     h2 { font: 600 13pt Helvetica, Arial, sans-serif; margin: 24px 0 6px; }
     .sub, .note { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
-    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; }
+    table { border-collapse: collapse; width: 100%; font: 9.5pt Helvetica, Arial, sans-serif; margin: 8px 0; }
     th, td { border-bottom: 1px solid #ddd; padding: 5px 8px; text-align: left; }
-    img { max-width: 100%; }
+    td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+    blockquote { margin: 8px 0; padding: 4px 12px; border-left: 3px solid #8000ff; font-style: italic; color: #333; }
+    figure { margin: 12px 0; } figcaption { font: 9pt Helvetica, Arial, sans-serif; color: #666; }
+    svg text { font: 9pt Helvetica, Arial, sans-serif; fill: #222; }
+    .page { break-before: page; }
+    ul, ol { padding-left: 20px; } li { margin-bottom: 4px; }
   </style>
 </head>
 <body>
-  <h1>Supplier reliability scorecard: late cancels, no-shows and invalid tickets by city × supplier</h1>
-  <p class="sub">An independent project on Headout by Aditya Gupta, NSUT. Synthetic data.</p>
-  <h2>Problem</h2><p>REPLACE: problem and public evidence.</p>
-  <h2>The customer</h2><p>REPLACE: who feels it, where in their journey, real quotes.</p>
-  <h2>Product thinking</h2><p>REPLACE: why this first, success and guardrail metrics, smallest version, trade-off.</p>
-  <h2>Approach</h2><p>REPLACE: data, SQL, model, prototype.</p>
-  <h2>Findings</h2><p>REPLACE: numbers from the code, with a table or chart.</p>
-  <h2>Recommendation</h2><p>REPLACE: what to change, who owns it, expected impact, how to test it.</p>
-  <h2>How I used AI</h2><p>REPLACE: what Claude generated, what was checked by hand, one correction.</p>
+  <h1>Find the Headout partners who turn paid bookings into failed experiences</h1>
+  <p class="sub">An independent project on Headout by Aditya Gupta, NSUT. Synthetic bookings on 234 real Headout listings
+    scraped 27 Dec 2026. Not Headout data.</p>
+
+  <h2>The question</h2>
+  <p>Which partners, in which city and category, turn paid bookings into failed experiences, and what does each of them
+    cost in refunds and credits? A failed experience here is a partner cancel under 24 hours before the start, a partner
+    no-show, or a ticket that does not work at the gate.</p>
+
+  <h2>Problem</h2>
+  <p>Headout is a managed marketplace: the guest pays Headout, a local partner runs the experience, and the partner sets
+    the cancellation terms. Headout refunds only after the partner pays it
+    (<a href="https://www.headout.com/cancellation-policy/">cancellation policy</a>). Reviews from the last three months
+    show what happens when the partner fails:</p>
+  <blockquote>"cancelled with only 14 hours notice… they blamed it all on vendors" (Trustpilot, 6 Dec 2026)</blockquote>
+  <blockquote>"Tickets never came and experience cancelled 10 minutes prior to pick up at 6.30am" (Trustpilot IE, 19 Dec 2026)</blockquote>
+  <blockquote>"partners didn't appear and I had to pay directly in the venue. Headout are still declining the refunds" (Trustpilot IE, 15 Dec 2026)</blockquote>
+  <p>Disney Hong Kong tickets "did not work", the guest paid £170 again and was offered a coupon (Trustpilot CZ, 4 Dec 2026).
+    I found no public reporting of partner reliability.</p>
+
+  <h2>The customer</h2>
+  <p>A guest who did everything right: booked weeks ahead, paid, turned up. The failure lands the day before or the
+    morning of, when there is no time left to find another option. Then comes a chat with an AI agent, a callback that may
+    not come, and a refund that waits for the partner, or credits instead of cash.</p>
+
+  <h2>Product thinking</h2>
+  <p><b>Why this first:</b> it is the worst outcome a marketplace can produce, and if a few partners cause most of it, a
+    short list fixes a large share. <b>Success metric:</b> failed experiences per 1,000 bookings. <b>Guardrail:</b> GMV per
+    city. <b>Smallest version:</b> one weekly screen with a city × category heat map, a partner list and four flags, built
+    only from data Headout already has. <b>Trade-off:</b> small partners have noisy rates, so flags wait for 150 bookings in
+    a 13-week window.</p>
+
+  <h2 class="page">Data</h2>
+  <table>
+    <tr><th>Table</th><th>Source</th><th class="n">Rows</th><th>What it holds</th></tr>
+    <tr><td>experiences</td><td>Live, headout.com</td><td class="n">234</td><td>Top listings in 15 lead cities: price, partner-set cancellation terms, instant confirmation, 1–5 star split</td></tr>
+    <tr><td>suppliers</td><td>Synthetic</td><td class="n">150</td><td>Partner codes (S-ROM-08), city, a hidden reliability tier used only to check the flags</td></tr>
+    <tr><td>listing_suppliers</td><td>Synthetic</td><td class="n">337</td><td>Which partners fulfil each real listing</td></tr>
+    <tr><td>bookings</td><td>Synthetic</td><td class="n">48,000</td><td>29 Sep to 27 Dec 2026: guests, GMV, outcome, cancel lead hours, support contacts, refund and credit rupees</td></tr>
+  </table>
+  <p>Volume per listing follows its real ratings count. Failure chances follow the partner's tier, the listing's real
+    1–2 star share, instant confirmation, short lead times, weekends and the Christmas peak. All rates are my assumptions,
+    shaped to the review evidence. The real listing data on its own: 71.8% of the 234 top listings are non-cancellable and
+    only 9.0% have instant confirmation.</p>
+
+  <h2>Method</h2>
+  <ol>
+    <li><b>SQL on Postgres (Neon), 11 named queries:</b> KPIs with GROUPING SETS, a city × category heat, the partner
+      scorecard with RANK and flags, lead-time bands and failure concentration with window shares, a weekly trend with a
+      rolling 4-week rate and LAG, the delist/cap business case, sample guest journeys, and the live listing terms.</li>
+    <li><b>Flags</b> per partner and category after 150 bookings: Keep under 10 failed per 1,000; Warn 10–20 (Require
+      instant confirmation if late cancels are at least half); Cap inventory 20–40; Delist 40+.</li>
+    <li><b>Forecast:</b> logistic regression predicting a failure 48 hours ahead from the partner's last 30 days, lead
+      time, weekend, the Christmas peak, instant confirmation, category and the real star share. Baseline: the partner's
+      last-30-day rate alone. Trained on bookings before 1 Dec (31,905), tested on December (16,095).</li>
+    <li><b>Tests:</b> three hand-made scenarios run through the same SQL on a scratch schema: a 40-booking partner, a
+      late-cancel partner on a non-instant listing, and a month with no failures.</li>
+  </ol>
+
+  <h2 class="page">Findings</h2>
+  <p><b>1. 13.5 failed experiences per 1,000 bookings, and ₹1.0 lakh in refunds and credits per 1,000.</b> 5.0 late
+    cancels, 3.1 no-shows and 5.4 invalid tickets per 1,000. 67 failed bookings got neither a refund nor credits.</p>
+  <p><b>2. A few partners cause most of it.</b> The top 10% of partners (14 of 137) cause 58.4% of failed experiences on
+    19.1% of bookings.</p>
+  <figure>
+    <svg width="640" height="190" viewBox="0 0 640 190" role="img" aria-label="Failed experiences per 1,000 bookings by flag">
+      <g transform="translate(200,10)">
+        <rect x="0" y="0" width="380" height="24" fill="#b3112e"/><text x="386" y="16">72.4</text>
+        <rect x="0" y="36" width="148" height="24" fill="#c46a00"/><text x="154" y="52">28.2</text>
+        <rect x="0" y="72" width="77" height="24" fill="#5f6f7d"/><text x="83" y="88">14.7</text>
+        <rect x="0" y="108" width="60" height="24" fill="#5f6f7d"/><text x="66" y="124">11.5</text>
+        <rect x="0" y="144" width="18" height="24" fill="#0d7a24"/><text x="24" y="160">3.4</text>
+      </g>
+      <text x="0" y="26">Delist (9 rows)</text><text x="0" y="62">Cap inventory (13)</text><text x="0" y="98">Warn or instant confirm (26)</text>
+      <text x="0" y="134">Too few bookings (99)</text><text x="0" y="170">Keep (78)</text>
+    </svg>
+    <figcaption>Failed experiences per 1,000 bookings by flag (action_summary). Delist and Cap rows are 14.3% of bookings and 52.1% of failures.</figcaption>
+  </figure>
+  <p><b>3. Delist partners against Keep partners: 72.4 against 3.4 failed per 1,000,</b> and ₹5.6 lakh against ₹24,564 in
+    refunds and credits per 1,000 bookings.</p>
+  <p><b>4. City averages hide it.</b> Rome averages 28.7 failed per 1,000. On the same Colosseum listing, partner S-ROM-08
+    is at 81.0 and S-ROM-07 at 6.2.</p>
+  <p><b>5. 43% of partner cancels reach the guest under 24 hours before the start</b> (242 of 564), 45 of them under one hour.</p>
+  <table>
+    <tr><th>When the guest heard</th><th class="n">Cancels</th><th class="n">Share</th></tr>
+    <tr><td>Under 1 hour</td><td class="n">45</td><td class="n">8.0%</td></tr>
+    <tr><td>1 to 12 hours</td><td class="n">97</td><td class="n">17.2%</td></tr>
+    <tr><td>12 to 24 hours</td><td class="n">100</td><td class="n">17.7%</td></tr>
+    <tr><td>1 to 3 days</td><td class="n">99</td><td class="n">17.6%</td></tr>
+    <tr><td>Over 3 days</td><td class="n">223</td><td class="n">39.5%</td></tr>
+  </table>
+  <p><b>6. Acting on the flags costs GMV.</b> Delisting the 9 Delist rows and halving the 13 Cap rows avoids about 276 of
+    647 failed experiences (42.7%) and ₹21.8 lakh of refunds and credits, for about ₹1.71 crore of GMV given up (4.5%),
+    assuming 60% of moved bookings find another partner. That is about ₹62,000 of GMV per failed experience avoided.</p>
+  <p><b>7. The forecast barely beats the simple rule.</b> Check-calling the riskiest 10% of December bookings catches 47.5%
+    of failures with the model and 46.2% with the partner's last-30-day rate (AUC 0.772 against 0.764).</p>
+
+  <h2 class="page">Recommendation</h2>
+  <table>
+    <tr><th>Change</th><th>Owner</th><th>Expected impact</th><th>How to test</th></tr>
+    <tr><td>Weekly scorecard, flags after 150 bookings</td><td>Supply and inventory ops</td><td>A short list: 22 rows carry 52.1% of failures</td><td>Shadow mode four weeks: flag, don't act; check next month's failures come from flagged rows</td></tr>
+    <tr><td>Cap before delisting; delist only if still 40+ after four weeks</td><td>Supply ops with finance</td><td>Most of the 276 avoided failures, less GMV lost than delisting at once</td><td>Randomise which Cap rows are capped first; compare failures and GMV</td></tr>
+    <tr><td>Require instant confirmation where late cancels dominate</td><td>Supply ops</td><td>7 rows; only 9.0% of top listings confirm instantly today</td><td>A/B by listing, one month; keep if late cancels fall by a third with no drop in bookings</td></tr>
+    <tr><td>Check-call the riskiest 10% of bookings 48 h ahead, move the guest to a Keep partner</td><td>CX</td><td>46.2% of failures inside the called bookings</td><td>Half of flagged bookings get the call; compare failed experiences</td></tr>
+    <tr><td>Refund at the gate for no-shows and invalid tickets, recover from the partner</td><td>Finance</td><td>No guest waits on the partner to pay</td><td>Pilot in one city; track refund time and recovery rate</td></tr>
+  </table>
+  <p>Start with the partner's own last-30-day rate for the check-calls. The model adds little until there is more data
+    than the partner's history, for example meeting-point complaints or support contacts in the days before.</p>
+
+  <h2>Limitations</h2>
+  <ul>
+    <li>The bookings, partners and outcomes are synthetic; every rate is my assumption and real numbers will differ.</li>
+    <li>Partner tiers are built into the generator, so finding them is partly by construction. The method and screen are the point.</li>
+    <li>The live data covers the top 16 listings per city, not the long tail of small partners.</li>
+    <li>The forecast was tested on one December with a Christmas peak.</li>
+    <li>The business case leaves out the reputation cost of a lost day, probably the larger cost.</li>
+  </ul>
+
+  <h2>How I used AI</h2>
+  <p>Claude drafted the generator, SQL, model and prototype from my plan. I checked the 22 Delist and Cap rows against a
+    separate pandas count, the Rome sample journey against the raw booking rows, and that no reliable partner is flagged
+    Delist. One correction: the scraped listings had 6 duplicate rows (a listing can sit on two city pages), which doubled
+    those listings in the sample. I deduplicated them, fixed the scraper, and re-ran every number.</p>
   <p class="note">Not affiliated with or endorsed by Headout.</p>
 </body>
 </html>

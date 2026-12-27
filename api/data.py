@@ -12,7 +12,10 @@ from decimal import Decimal
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
 
-VIEWS: list[str] = []  # names of queries in sql/queries.sql that the prototype shows
+VIEWS: list[str] = [  # names of queries in sql/queries.sql that the prototype shows
+    "kpi_summary", "city_category_heat", "supplier_scorecard", "cancel_lead_bands", "failure_concentration",
+    "action_summary", "sample_journeys", "live_listing_terms", "forecast_curve", "forecast_eval",
+]
 
 
 def _queries() -> dict[str, str]:
