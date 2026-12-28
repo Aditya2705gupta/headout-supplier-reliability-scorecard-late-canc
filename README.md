@@ -3,7 +3,7 @@
 An independent project on **Headout**, built with public information by Aditya Gupta, B.Tech, NSUT.
 It is not affiliated with or endorsed by Headout.
 
-**Live prototype:** {{LIVE_URL}}  ·  **Report:** [report/report.pdf](report/report.pdf)
+**Live prototype:** https://headout-supplier-reliability-scorec.vercel.app  ·  **Report:** [report/report.pdf](report/report.pdf)
 
 > Synthetic bookings on top of real, scraped Headout listings. The 234 listings, their cancellation terms,
 > instant confirmation and star ratings are real (headout.com, 27 Dec 2026). The partners, bookings and outcomes
